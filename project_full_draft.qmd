@@ -1,0 +1,148 @@
+---
+title: "Capstone Project Draft"
+author: "Evelyn Salgado"
+bibliography: references.bib
+csl: apa.csl
+format:
+  pdf:
+    fontsize: 12pt
+    geometry: margin=1in
+    number-sections: true
+    tbl-pos: "H"
+    fig-pos: "H"
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(modelsummary)
+
+#load merged dataset for Alabama 2019
+alabama_2019_merged <- readRDS("alabama_2019_merged.rds")
+
+```
+
+**Introduction**
+
+In July 2026, the final rule on “Restoring Flexibility in the Child Care and Development Fund (CCDF)” took effect. At a time when childcare costs are estimated to be growing faster than the rate of inflation [@haskins2026], President Trump’s administration amended four primary policies issued in 2024. Among these changes, the policy most directly affecting families is the adjustment of the childcare copayment cap. Previously, under the Biden administration, childcare fees for low-income families were federally capped at 7% of family income. As of July 13, 2026, the revised policy allows individual states to determine their own caps, with the general guidance that costs should not act as a barrier to childcare access. For American families, who already spend approximately 15% of their pretax household income on childcare [@elkeurti2026], this change raises concerns about further declines in affordability.
+
+Concerns about childcare affordability extend beyond the CCDF revisions. Proposed changes to the Head Start Program raise additional concerns about childcare access, particularly given existing evidence that American families were already struggling to afford childcare before these policy changes. Childcare facilities, many of which operate on estimated profit margins of less than 1% [@haskins2026], also face challenges from changes such as the repeal of advance payments, funding based on daily child enrollment, and the removal of federally required state grants and contracts to expand childcare access for children with disabilities.
+
+These developments highlight the growing financial pressures surrounding childcare access in the United States. Beyond affordability, access to childcare is particularly important given its potential role in children's long-term development. Observational research suggests that higher-quality childcare received from birth through age 4.5 is associated with higher cognitive and academic achievement at age 15 [@vandell2010]. While these findings highlight the potential long-term implications of early childcare experience, childcare prices may also have implications for children's wellbeing through the financial circumstance of their households.
+
+Building on these considerations, this project aims to examine how childcare prices across U.S. counties are associated with the well-being of children aged 3-5 across two primary domains: health, measured through health insurance coverage and financial well-being, measured through child poverty rates. For the scope fo this project, these indicators serve as proxies for children's well-being. Focusing on center-based preschool child care prices from 2016-2021 (excluding 2020) this project uses regression analysis to better understand the relationship between geographic differences in childcare prices and these measures of children's well-being. While recent policy developments motivate this research, the analysis focuses on historical relationships (2016-2021) rather than evaluating the effects of these specific policy changes.
+
+**Data Section**
+
+This paper utilizes two primary datasets: the National Database of Childcare Prices (NDCP) and the American Community Survey (ACS), accessed through IPUMS USA. The analysis covers 2016–2021, excluding 2020, for a total of five years.
+
+The NDCP is a federal data source that provides county-level median weekly childcare prices, as well as information on provider type (center-based versus family childcare), children's age groups, and county characteristics. Data are available from 2008 through 2022, but for the purposes of this analysis, the sample will be limited to 2016–2021, excluding 2020. Specifically, this paper examines median weekly prices for center-based preschool care (mcpreschool). The analysis focuses on children ages 3–5 to closely align with the preschool childcare price category provided by the NDCP. This price measure serves as the primary explanatory variable, allowing for comparisons across counties and over time.
+
+The ACS provides individual- and household-level information that will be used to construct proxies for children's well-being across two domains: health, measured through the percentage of children with health insurance coverage (HCOVANY), and financial well-being, measured through the percentage of children living below the poverty threshold (POVERTY). The sample is restricted to children ages 3–5, and person-level survey weights (PERWT) are used to calculate population estimates. Geographic identifiers, including state (STATEFIP) and Public Use Microdata Area (PUMA), are used to identify the geographic areas in which children reside. A potential extension of this analysis is to examine maternal labor force participation to better understand the relationship between childcare prices and household economic circumstances.
+
+**Data Challenges and Next Steps**
+
+A central challenge of this analysis is that the two datasets use different geographic units. The NDCP reports childcare prices at the county level, while ACS public-use microdata identify individuals by Public Use Microdata Areas (PUMAs), geographic regions containing at least 100,000 residents. Importantly, PUMA boundaries do not always align with county boundaries, meaning the datasets cannot be directly merged using geographic identifiers.
+
+To address this challenge, the project uses geographic crosswalks from the Missouri Census Data Center's Geocorr tool. This tool identifies how PUMA boundaries overlap with counties within each state and provides population-based allocation factors to approximate county-level estimates from ACS data. The analysis is restricted to 2016–2021, excluding 2020, to maintain consistency in PUMA geographic boundaries throughout the study period and avoid additional uncertainty associated with changes in geographic designations.
+
+Data processing began with a preliminary analysis of Alabama's 2019 child poverty rates. I filtered ACS observations to children ages 3–5 and used person-level survey weights to calculate child poverty rates across Alabama's 34 PUMAs. Using the geographic crosswalk, I then constructed estimated child poverty rates for Alabama's 67 counties and merged these estimates with NDCP center-based preschool childcare prices by county and year. This preliminary analysis serves as a foundation for expanding the methodology across additional states, years, and well-being indicators.
+
+The next step is to apply this methodology to health insurance coverage and repeat the data processing across all 50 states for the selected years. The goal is to create a combined county-level dataset containing center-based preschool childcare prices, estimated child poverty rates, and estimated child health insurance coverage rates. I plan to expand my preliminary regression analysis to examine the association between childcare prices and both indicators of children's well-being. Finally, I plan to use U.S. Census county shapefiles, which provide geographic boundary information, to visualize childcare prices and estimated well-being indicators and potentially identify spatial patterns across counties and states.
+
+**Ethical Considerations**
+
+Although both datasets used in this project are publicly available, it is still important to consider how the data are analyzed and how the findings are interpreted. Examining the association between childcare prices and children's well-being raises ethical considerations, primarily regarding the data's limitations and how well they represent children's experiences. While my project examines childcare prices and well-being at the county level, allowing for geographic differences that state-level data may overlook, it can still obscure differences between children and households within the same county. Importantly, indicators such as poverty status and health insurance coverage cannot fully capture the complexity of children's well-being. For example, health insurance coverage does not necessarily reflect a child's actual health or access to adequate healthcare. To address this, I have tried to remain mindful of these limitations and avoid treating my chosen indicators as comprehensive measures of well-being.
+
+Another consideration is that the American Community Survey (ACS) data accessed through IPUMS represents a sample of the population rather than every individual. While the data provide person-level weights to help produce representative estimates, they cannot fully capture every child's circumstances. I recognize the potential harm of reducing a child's experiences to what my chosen indicators and model can capture. Similar limitations apply to the childcare price data, as county-level median prices may not reflect the prices individual households actually pay or the different financial burdens they experience. Using PUMA-to-county crosswalks to match the datasets at the county level also introduces uncertainty, as geographic boundaries do not always align perfectly and the resulting estimates may obscure variation between counties within the same PUMA. Throughout this process, I have tried to remain conscious that my data represent real people whose experiences may not be fully reflected in the findings.
+
+Finally, I recognize the importance of distinguishing correlation from causation. Other factors, such as household income and local economic conditions, may influence both childcare prices and children's well-being, making it difficult to isolate their relationship. To avoid drawing misleading conclusions, I intend to interpret my findings as associations rather than direct causal relationships.
+
+**Model**
+
+To examine the relationship between childcare prices and children's well-being, I use an ordinary least squares (OLS) regression model:
+
+$$
+Y_i = \beta_0 + \beta_2 Price_i + \epsilon_i
+$$
+
+Where $i$ represents a county, $Y_i$ represents the estimated child poverty rate or health insurance rate, and $Price_i$ represents the median weekly center-based childcare price. The coefficient $\beta_1$ captures the estimated association between childcare prices and the selected well-being indicator.
+
+**Data Analysis**
+
+To begin my analysis, I examine the relationship between center-based preschool childcare prices and estimated child poverty rates among children ages 3–5 across Alabama's 67 counties in 2019. This preliminary analysis serves as a foundation for expanding my methodology across U.S. counties, multiple years, and additional well-being indicators.
+
+**Descriptive Statistics**
+
+Across Alabama's 67 counties, the median weekly price of center-based preschool childcare averages \$112.08, with a standard deviation of \$12.76. The average estimated child poverty rate across counties is 24.56%, with estimates ranging from approximately 3.06% to 53.49%. These summary statistics suggest that even within a single state, there is substantial geographic variation in childcare prices and estimated child poverty rates.
+
+**Visualization**
+
+@fig-alabama-estimated-poverty illustrates a negative relationship between childcare prices and estimated child poverty rates across Alabama's 67 counties in 2019. The downward-sloping regression line suggests that counties with higher childcare prices tend to have lower estimated child poverty rates. Additionally, counties with similar center-based preschool childcare prices exhibit varying estimated child poverty rates. Notably, several counties share similar or identical poverty rate estimates, likely a consequence of the PUMA-to-county allocation methodology used to construct county-level estimates.
+
+```{r}
+#| label: fig-alabama-estimated-poverty
+#| fig-cap: "Childcare Prices and Estimated Child Poverty Rates in Alabama Counties (2019)" 
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 6
+#| fig-height: 4
+
+ggplot(alabama_2019_merged,
+       aes(x = MCPRESCHOOL, y = poverty_rate)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    x = "Median Weekly Center-Based Preschool Childcare Price ($)",
+    y = "Estimated Child Poverty Rate (Ages 3–5, %)"
+  ) +
+  theme_classic() 
+
+```
+
+**Preliminary Regression Analysis**
+
+Using a simple ordinary least squares (OLS) regression, I further examine this relationship. @tbl-alabama-estimated-poverty presents the preliminary OLS regression results.
+
+The estimated coefficient suggests that a \$10 increase in weekly childcare prices is associated with a 1.45 percentage point decrease in the estimated child poverty rate. It must be noted, however, that this relationship is not statistically significant at the 5% level under conventional OLS inference. Additionally, the regression's R-squared of 0.023 suggests that childcare prices alone explain only 2.3% of the variation in estimated child poverty rates across Alabama's counties.
+
+```{r}
+#| label: tbl-alabama-estimated-poverty
+#| tbl-cap: "Childcare Prices and Estimated Child Poverty Rates: OLS Regression (Alabama Counties, 2019)" 
+#| echo: false
+#| warning: false
+#| message: false
+
+simple_regression_alabama_2019 <- lm(
+  poverty_rate ~ MCPRESCHOOL,
+  data = alabama_2019_merged
+)
+
+modelsummary(
+  simple_regression_alabama_2019,
+  output = "latex",
+  stars = TRUE,
+  fmt = 3,
+  coef_map = c(
+    "MCPRESCHOOL" = "Median Center-Based Preschool Price",
+    "(Intercept)" = "Constant"
+  )
+) 
+
+```
+
+Other factors, such as differences in household income and local economic conditions, may influence both childcare prices and estimated child poverty rates. Additionally, the uncertainty introduced by the PUMA-to-county allocation methodology warrants caution when interpreting these results. The estimated relationship should therefore not be interpreted as causal.
+
+**Conclusion**
+
+Preliminary findings suggest a negative but statistically insignificant relationship between center-based preschool childcare prices and estimated child poverty rates across Alabama's counties in 2019. While these findings are limited in scope, they provide a foundation for expanding the analysis across U.S. counties and multiple years. Further analysis, including health insurance coverage as an additional proxy for children's well-being, will help develop a broader understanding of these relationships.
+
+\clearpage
+
+# References {.unnumbered}
