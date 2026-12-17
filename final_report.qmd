@@ -37,17 +37,17 @@ Concerns about childcare affordability extend beyond the CCDF revisions. Propose
 
 These developments highlight the growing financial pressures surrounding childcare access in the United States. Beyond affordability, access to childcare is particularly important given its potential role in children's long-term development. Observational research suggests that higher-quality childcare received from birth through age 4.5 is associated with higher cognitive and academic achievement at age 15 [@vandell2010]. While these findings highlight the potential long-term implications of early childcare experience, childcare prices may also have implications for children's wellbeing through the financial circumstance of their households.
 
-Building on these considerations, this project examines how childcare prices across U.S. counties are associated with the well-being of children aged 3–5 across two primary domains: health, measured through estimated health insurance coverage rates, and financial well-being, measured through estimated child poverty rates. For the scope of this project, these indicators serve as proxies for children's well-being. Focusing on median weekly prices for full-time, center-based preschool childcare from 2016–2021 (excluding 2020), which I adjusted for inflation to constant 2021 dollars, this project uses descriptive statistics, visualizations, and regression analysis to better understand the relationship between geographic differences in childcare prices and these measures of children's well-being. While recent policy developments motivate this research, the analysis focuses on historical relationships rather than evaluating the effects of these specific policy changes. 
+Building on these considerations, this project examines how childcare prices across U.S. counties are associated with the wellbeing of children aged 3–5 across two primary domains: health, measured through estimated health insurance coverage rates, and financial wellbeing, measured through estimated child poverty rates. For the scope of this project, these indicators serve as proxies for children's wellbeing. Focusing on median weekly prices for full-time, center-based preschool childcare from 2016–2021 (excluding 2020), which I adjusted for inflation to constant 2021 dollars, this project uses descriptive statistics, visualizations, and regression analysis to better understand the relationship between geographic differences in childcare prices and these measures of children's wellbeing. While recent policy developments motivate this research, the analysis focuses on historical relationships rather than evaluating the effects of these specific policy changes. 
 
 # Data 
 
-This paper utilizes two primary datasets: the National Database of Childcare Prices (NDCP) and the American Community Survey (ACS), accessed through IPUMS USA. The analysis covers 2016–2021, excluding 2020 due to ACS data quality concerns, for a total of five years.
+This paper utilizes two primary datasets: the National Database of Childcare Prices [@ndcp] and the American Community Survey (ACS), accessed through IPUMS USA [@ipums]. The analysis covers 2016–2021, excluding 2020 due to ACS data quality concerns, for a total of five years.
 
-The NDCP is a federal data source that provides county-level median weekly childcare prices, as well as information on provider type (center-based versus family childcare), children's age groups, and county characteristics. Data are available from 2008 through 2022, but for the purposes of this analysis, the sample is limited to 2016–2021, excluding 2020. Specifically, this paper examines median weekly full-time prices for center-based preschool care (`MCPRESCHOOL`). The analysis focuses on children ages 3–5 to closely align with the preschool childcare price category provided by the NDCP. I adjusted childcare prices to constant 2021 dollars to account for inflation and allow for comparisons across counties and over time. This price measure serves as the primary explanatory variable.
+The NDCP is a federal data source that provides county-level median weekly childcare prices, as well as information on provider type (center-based versus family childcare), children's age groups, and county characteristics. Data are available from 2008 through 2022, but for the purposes of this analysis, the sample is limited to 2016–2021, excluding 2020. Specifically, this paper examines median weekly full-time prices for center-based preschool care (MCPRESCHOOL). The analysis focuses on children ages 3–5 to closely align with the preschool childcare price category provided by the NDCP. I adjusted childcare prices to constant 2021 dollars to account for inflation and allow for comparisons across counties and over time. This price measure serves as the primary explanatory variable.
 
-The ACS provides individual- and household-level information used to construct proxies for children's well-being across two domains: health, measured through the estimated percentage of children with health insurance coverage (HCOVANY), and financial well-being, measured through the estimated percentage of children living below the poverty threshold (POVERTY). The sample is restricted to children ages 3–5, and person-level survey weights (PERWT) are used to calculate population estimates. Geographic identifiers, including state (`STATEFIP`) and Public Use Microdata Area (`PUMA`), are used to identify the geographic areas in which children reside.
+The ACS provides individual- and household-level information used to construct proxies for children's wellbeing across two domains: health, measured through the estimated percentage of children with health insurance coverage (HCOVANY), and financial wellbeing, measured through the estimated percentage of children living below the poverty threshold (POVERTY). The sample is restricted to children ages 3–5, and person-level survey weights (PERWT) are used to calculate population estimates. Geographic identifiers, including state (STATEFIP) and Public Use Microdata Area (PUMA), are used to identify the geographic areas in which children reside.
 
-To facilitate the integration of these two datasets, I utilize a nationwide PUMA-to-county geographic crosswalk obtained through the Missouri Census Data Center's Geocorr tool. Additionally, I utilize U.S. Census county geographic boundary data to visualize childcare prices and estimated well-being indicators across counties.
+To facilitate the integration of these two datasets, I utilize a nationwide PUMA-to-county geographic crosswalk obtained through the Missouri Census Data Center's Geocorr tool [@geocorr]. Additionally, I utilize U.S. Census county geographic boundary data to visualize childcare prices and estimated wellbeing indicators across counties.
 
 
 # Data Processing & Integration 
@@ -55,11 +55,11 @@ To facilitate the integration of these two datasets, I utilize a nationwide PUMA
 ## Geographic Challenges and Preliminary Analysis
 A central challenge of this analysis is that the two primary datasets use different geographic units. The NDCP reports childcare prices at the county level, while ACS public-use microdata identify individuals by Public Use Microdata Areas (PUMAs), geographic regions containing at least 100,000 residents. Importantly, PUMA boundaries do not always align with county boundaries, meaning the datasets cannot be directly merged using geographic identifiers.
 To address this challenge, I utilized geographic crosswalks from the Missouri Census Data Center's Geocorr tool. These crosswalks identify how PUMA boundaries overlap with counties across each state and provide population-based allocation factors to approximate county-level estimates from the ACS data. The analysis is restricted to 2016–2021, excluding 2020, to maintain consistency in PUMA geographic boundaries throughout the study period.
-Data processing began with a preliminary analysis of Alabama's 2019 child poverty rates. I filtered ACS observations to children ages 3–5 and used person-level survey weights and geographic allocation factors to construct estimated child poverty rates across Alabama's 67 counties. I then merged these estimates with NDCP median weekly center-based preschool childcare prices by county and year. This pilot analysis allowed me to test my methodology before expanding it nationwide, across five years and an additional indicator of children's well-being.
+Data processing began with a preliminary analysis of Alabama's 2019 child poverty rates. I filtered ACS observations to children ages 3–5 and used person-level survey weights and geographic allocation factors to construct estimated child poverty rates across Alabama's 67 counties. I then merged these estimates with NDCP median weekly center-based preschool childcare prices by county and year. This pilot analysis allowed me to test my methodology before expanding it nationwide, across five years and an additional indicator of children's wellbeing.
 
 ## Nationwide Data Processing and Integration
 Given the computational constraints of processing over 16 million ACS observations, I utilized a remote high-performance computing environment to restrict the sample to children ages 3-5, resulting in 501,686 individual observations. 
-To construct county-level estimates, I aggregated individual observations to the PUMA-year level using ACS person-level survey weights. I then applied the population allocation factors from the geographic crosswalk to distribute these weighted population counts across counties. For example, if 30% of a PUMA's population resided within a particular county, 30% of its estimated child population and corresponding well-being population counts were allocated to that county. These counts were then aggregated to calculate estimated county-level poverty and health insurance coverage rates. Notably, the allocation factors are based on the 2010 census general population distribution rather than specifically children aged 3-5 in each study year. Therefore, the counties belonging entirely to the same PUMA may have received identical estimated wellbeing rates, potentially obscuring geographic variation. 
+To construct county-level estimates, I aggregated individual observations to the PUMA-year level using ACS person-level survey weights. I then applied the population allocation factors from the geographic crosswalk to distribute these weighted population counts across counties. For example, if 30% of a PUMA's population resided within a particular county, 30% of its estimated child population and corresponding wellbeing population counts were allocated to that county. These counts were then aggregated to calculate estimated county-level poverty and health insurance coverage rates. Notably, the allocation factors are based on the 2010 census general population distribution rather than specifically children aged 3-5 in each study year. Therefore, the counties belonging entirely to the same PUMA may have received identical estimated wellbeing rates, potentially obscuring geographic variation. 
 This methodology led to 15,715 ACS county-year observations. When merging these estimates with the NDCP, there were 15,709 matched county-year observations, with six ACS observations and 392 NDCP observations remaining unmatched. 
 ```{r}
 #| label: nationwide-processing 
@@ -115,7 +115,7 @@ acs_county <- acs_allocated |>
   )
 
 #Merge ACS and NDCP county-level datasets: 
-#Match childcare prices with estimated child well-being outcomes
+#Match childcare prices with estimated child wellbeing outcomes
 #using county FIPS codes and years
 nationwide_merged <- acs_county |>
   inner_join(
@@ -127,7 +127,7 @@ nationwide_merged <- acs_county |>
 
 
 ## Inflation Adjustment
-The original NDCP prices are reported in nominal dollars, such that in order to facilitate comparisons over time, I adjusted the childcare prices (median weekly center-based preschool) to constant 2021 dollars using annual average CPI-U values from the U.S Bureau of Labor Statistics. 
+The original NDCP prices are reported in nominal dollars, such that in order to facilitate comparisons over time, I adjusted the childcare prices (median weekly center-based preschool) to constant 2021 dollars using annual average CPI-U values from the U.S Bureau of Labor Statistics [@bls]. 
 ```{r}
 #Adjust childcare prices for inflation (constant 2021 dollars): 
 #Source: Bureau of Labor Statistics (BLS)
@@ -171,13 +171,13 @@ nationwide_analysis |>
 ```
 
 # Ethical Considerations
-Although both datasets used in this project are publicly available, it is still important to consider how the data are analyzed and how the findings are interpreted. While county-level analysis allows for geographic differences that state-level data may overlook, it can obscure differences between individual children and households. Additionally, poverty status and health insurance coverage cannot fully capture the complexity of children's well-being. To address this, I avoid treating my chosen indicators as comprehensive measures of well-being.
+Although both datasets used in this project are publicly available, it is still important to consider how the data are analyzed and how the findings are interpreted. While county-level analysis allows for geographic differences that state-level data may overlook, it can obscure differences between individual children and households. Additionally, poverty status and health insurance coverage cannot fully capture the complexity of children's wellbeing. To address this, I avoid treating my chosen indicators as comprehensive measures of wellbeing.
 Using PUMA-to-county crosswalks also introduces uncertainty, as geographic boundaries do not always align perfectly. To acknowledge this limitation, I distinguish estimated county-level poverty and health insurance coverage rates from directly observed measures throughout my analysis and visualizations. Additionally, I examined the geographic and temporal distribution of missing childcare prices to better understand limitations in the representativeness of my final analytical sample.
-Finally, other factors, such as household income and local economic conditions, may influence both childcare prices and children's well-being. Although I incorporate state and year fixed effects, these do not account for all potentially confounding factors. To avoid drawing misleading conclusions, I interpret my findings as associations rather than causal relationships. Throughout this process, I have tried to remain conscious that my data represent real people whose experiences may not be fully reflected in the findings.
+Finally, other factors, such as household income and local economic conditions, may influence both childcare prices and children's wellbeing. Although I incorporate state and year fixed effects, these do not account for all potentially confounding factors. To avoid drawing misleading conclusions, I interpret my findings as associations rather than causal relationships. Throughout this process, I have tried to remain conscious that my data represent real people whose experiences may not be fully reflected in the findings.
 
 # Data Analysis & Results
 ## Descriptive Statistics & Visualizations 
-Before examining the relationship between childcare prices and children's well-being, I explore the distribution of my three primary variables and changes in childcare prices over time. 
+Before examining the relationship between childcare prices and children's wellbeing, I explore the distribution of my three primary variables and changes in childcare prices over time. 
 
 ```{r}
 #Generate summary statistics using the data: 
@@ -306,7 +306,7 @@ ggplot(nationwide_analysis,
 Preliminary visualizations suggest a negative relationship between childcare prices and estimated child poverty rates and a positive relationship between childcare prices and estimated health insurance coverage rates. I further examine these relationships through regression analysis. 
 
 ## 5.2 Regression Models
-To examine the relationship between childcare prices and children's well-being, I estimate three OLS model specifications for each well-being indicator: 
+To examine the relationship between childcare prices and children's wellbeing, I estimate three OLS model specifications for each wellbeing indicator: 
 
 Model 1: baseline OLS 
 $$
@@ -324,7 +324,7 @@ Y_{it} = \beta_0 + \beta_1 Price_{it} + \alpha_{s(i)} + \lambda_t + \varepsilon_
 $$
 Where $i$ represents a county, $t$ represents a year, and $Y$ represents the estimated child poverty rate or health insurance coverage rate. $Price_{it}$ represents the median weekly center-based preschool price in constant 2021 dollars.
 
-Year fixed effects ($\lambda_t$) account for common differences across years, while state fixed effects ($\alpha_{s(i)}$) account for time-invariant differences across states. The coefficient $\beta_1$ captures the estimated association between childcare prices and the selected well-being indicator.
+Year fixed effects ($\lambda_t$) account for common differences across years, while state fixed effects ($\alpha_{s(i)}$) account for time-invariant differences across states. The coefficient $\beta_1$ captures the estimated association between childcare prices and the selected wellbeing indicator.
 ```{r}
 
 #Baseline OLS regressions:
@@ -383,7 +383,7 @@ insurance_model3 <- lm(
 ```{r}
 #| echo: false
 
-#Combined regression table for both well-being indicators 
+#Combined regression table for both wellbeing indicators 
 modelsummary(
   list(
     "Child Poverty" = list(
@@ -405,7 +405,7 @@ modelsummary(
   stars = FALSE,
   fmt = 4,
   gof_map = c("r.squared"),
-  title = "Childcare Prices and Children's Well-Being",
+  title = "Childcare Prices and Children's Wellbeing",
   notes = "N = 13,508 county-year observations (2,834 counties). 
   Median weekly full-time, center-based preschool prices adjusted to
   2021 dollars. Child poverty and insurance coverage are estimated 
@@ -415,14 +415,17 @@ modelsummary(
 
 
 ## Regression Results
-Across all three specifications, higher childcare prices are associated with lower estimated child poverty and higher estimated child health insurance coverage. These relationships remain largely unchanged after adding year fixed effects, suggesting that common differences across years do not explain them. With both state and year fixed effects, a $10 increase in weekly preschool prices is associated with a 0.81 percentage point decrease in child poverty and a 0.14 percentage point increase in insurance coverage. The poverty coefficient shrinks slightly across specifications, while the insurance coefficient is stable. Adding state fixed effects also substantially increases both models' explanatory power, suggesting that differences across states are important for understanding variation in children's well-being. A possible explanation could be that counties with higher childcare prices also tend to have higher household incomes and more resources that support children. Importantly, these results represent associations, not causal relationships.
+Across all three specifications, higher childcare prices are associated with lower estimated child poverty and higher estimated child health insurance coverage. These relationships remain largely unchanged after adding year fixed effects, suggesting that common differences across years do not explain them. With both state and year fixed effects, a $10 increase in weekly preschool prices is associated with a 0.81 percentage point decrease in child poverty and a 0.14 percentage point increase in insurance coverage. The poverty coefficient shrinks slightly across specifications, while the insurance coefficient is stable. Adding state fixed effects also substantially increases both models' explanatory power, suggesting that differences across states are important for understanding variation in children's wellbeing. A possible explanation could be that counties with higher childcare prices also tend to have higher household incomes and more resources that support children. Importantly, these results represent associations, not causal relationships.
 
 # Interactive Dashboard 
 To complement my regression analysis, I develoepd an interactive Shiny dashboard that allows users to explore the geograpic differences in childcare prices (adjusted), estimated child poverty rates, and estimated child health insurance coverage across U.S. counties. users can select among the three variables and five years within the analysis. The dashboard provides a way to explore geographic patterns in an interactive way that may not be apparent in regression results. 
 
+The interactive dashboard is publicly accessible here:
+[Childcare Prices and Children's Wellbeing](https://essg2023.shinyapps.io/capstone/).
+ 
 # Conclusion & Limitations 
 This project sought to examine how childcare prices relate to children's wellbeing across U.S. counties. Specifically, the analysis ranged from 2016-2021, excluding 2020. Across the three regression models, higher childcare prices were associated with lower estimated child poverty and higher estimated child health insurance coverage, even after accounting for state and year fixed effects.
-Several limitations remain. First, the geographic allocation method may obscure differences between counties, and the unequal availability of childcare prices may also limit the geographical coverage of the analysis. Notably, childcare prices do not necessarily reflect the burden individual households may face when affording childcare. My two indicators similarly cannot fully capture children's wellbeing.Future research could incorporate household income, local economic conditions, and additional well-being indicators. Ultimately, this analysis offers a foundation for examining how geographic differences in childcare prices relate to children's well-being, without establishing causation.
+Several limitations remain. First, the geographic allocation method may obscure differences between counties, and the unequal availability of childcare prices may also limit the geographical coverage of the analysis. Notably, childcare prices do not necessarily reflect the burden individual households may face when affording childcare. My two indicators similarly cannot fully capture children's wellbeing.Future research could incorporate household income, local economic conditions, and additional wellbeing indicators. Ultimately, this analysis offers a foundation for examining how geographic differences in childcare prices relate to children's wellbeing, without establishing causation.
 
 \clearpage
 

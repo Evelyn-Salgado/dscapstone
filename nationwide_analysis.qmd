@@ -1,0 +1,461 @@
+---
+title: "nationwide_analysis"
+author: Evelyn Salgado
+format: html
+editor: visual
+---
+
+## Nationwide Analysis
+
+```{r}
+#0. load packages and nationwide dataset:  
+library(tidyverse)
+library(modelsummary) 
+
+
+#Import merged county-year dataset processed on the HPC
+nationwide_merged <- readRDS("Important Files/nationwide_merged.rds")
+
+#confirm successful import
+#head(nationwide_merged)
+```
+
+```{r}
+#1. Adjust childcare prices for inflation: 
+
+#Additional Source Information: 
+#Source: Bureau of Labor Statistics (BLS)
+#Series ID: CUUR0000SA0
+#Annual average CPI-U, U.S. city average, all items
+#Not seasonally adjusted
+#https://data.bls.gov/timeseries/CUUR0000SA0
+#Base year for inflation adjustment: 2021 
+
+cpi <- tibble(
+  YEAR = c(2016, 2017, 2018, 2019, 2021),
+  CPI = c(240.007, 245.120, 251.107, 255.657, 270.970)
+)
+
+#convert nominal childcare prices to constant 2021 dollars
+nationwide_merged <- nationwide_merged |>
+  left_join(cpi, by = "YEAR", relationship = "many-to-one") |>
+  mutate(
+    MCPRESCHOOL_real = MCPRESCHOOL * (270.970 / CPI)
+  )
+
+#Validate Step 1: Compare nominal and real childcare prices
+#summary(nationwide_merged$MCPRESCHOOL)
+#summary(nationwide_merged$MCPRESCHOOL_real)
+
+#Check for missing CPI values
+#sum(is.na(nationwide_merged$CPI))
+
+#preview dataset
+#View(nationwide_merged)
+```
+
+```{r}
+# NEW2. Construct final analytical sample:
+
+#Exclude observations with missing childcare prices
+nationwide_analysis <- nationwide_merged |>
+  filter(!is.na(MCPRESCHOOL_real)) |>
+
+#Extract state FIPS code from the first two digits of county FIPS
+  mutate(state = substr(county, 1, 2))
+
+
+#Validate Step 2
+#dim(nationwide_analysis)
+
+#Validate state variable creation
+names(nationwide_analysis)
+n_distinct(nationwide_analysis$state)
+dim(nationwide_analysis)
+
+#check geographic coverage and missing values
+nationwide_analysis |>
+  summarise(
+    observations = n(),
+    counties = n_distinct(county),
+    years = n_distinct(YEAR),
+    missing_prices = sum(is.na(MCPRESCHOOL_real)),
+    missing_poverty = sum(is.na(poverty_rate)),
+    missing_insurance = sum(is.na(insurance_rate))
+  )
+
+#Check number of observations by year
+#table(nationwide_analysis$YEAR)
+
+
+#Validate Step 2: Identify geographic areas excluded from the analytical sample
+#nationwide_merged |>
+#  mutate(state = substr(county, 1, 2)) |>
+#  group_by(state) |>
+#  summarise(
+#    total_observations = n(),
+#    missing_prices = sum(is.na(MCPRESCHOOL_real)),
+#    available_prices = sum(!is.na(MCPRESCHOOL_real))
+#  ) |>
+#  filter(available_prices == 0)
+
+
+#Validate Step 2: Examine geographic distribution of missing prices
+# nationwide_merged |>
+#  mutate(state = substr(county, 1, 2)) |>
+#  group_by(state) |>
+#  summarise(
+#    total_observations = n(),
+#    missing_prices = sum(is.na(MCPRESCHOOL)),
+#   percent_missing = 100 * missing_prices / total_observations
+#  ) |>
+#  arrange(desc(percent_missing)) |>
+#  print(n = 51)
+
+
+#Validate Step 2: Verify missing prices in the original NDCP data
+#readRDS("Important Files/ndcp_2016_2021.rds") |>
+#  mutate(
+#    county = str_pad(COUNTY_FIPS_CODE, width = 5, pad = "0"),
+#    state = substr(county, 1, 2)
+#  ) |>
+#  group_by(state) |>
+#  summarise(
+#    total_observations = n(),
+#    missing_prices = sum(is.na(MCPRESCHOOL)),
+#    percent_missing = 100 * missing_prices / total_observations
+#  ) |>
+#  arrange(desc(percent_missing)) |>
+#  print(n = 52)
+```
+
+```{r}
+#3. generate summary statistics using the data
+#Create summary statistics for the primary analytical variables
+
+datasummary(
+  MCPRESCHOOL_real + poverty_rate + insurance_rate ~
+    N + Mean + SD + Min + Median + Max,
+  data = nationwide_analysis,
+  fmt = 2,
+  title = "Summary Statistics: Nationwide Analytical Sample"
+)
+```
+
+## Visualizations
+
+Distribution Visualizations (3)
+
+```{r}
+#4a. visualize the distribution of real childcare prices 
+
+ggplot(nationwide_analysis, aes(x = MCPRESCHOOL_real)) +
+  geom_histogram(binwidth = 10, fill = "blue", color = "white") +
+
+  labs(
+    title = "Distribution of Weekly Preschool Prices",
+    subtitle = "2016-2021 (excluding 2020)",
+    x = "Weekly Preschool price (2021 dollars)",
+    y = "Number of County-Year Observations"
+  ) +
+  theme_get()
+#note: #binwidth = 10, groups  childcare prices into $10 intervals 
+
+
+#4.b distribution of estimated child poverty rates
+
+#visualize the distribution of child poverty rates
+ggplot(nationwide_analysis, aes(x = poverty_rate)) +
+  geom_histogram(binwidth = 2, boundary = 0, fill = "blue", color = "white") +
+  labs(
+    title = "Distribution of Child Poverty Rates",
+    subtitle = "Children aged 3–5, 2016–2021 (excluding 2020)",
+    x = "Estimated Child Poverty Rate (%)",
+    y = "Number of County-Year Observations"
+  ) +
+  theme_get()
+
+#Eote: each bar represents a 2 pp interval
+
+
+#4c. distribution of estimated child health insurance coverage
+
+#visualize the distribution of health insurance coverage rates
+ggplot(nationwide_analysis, aes(x = insurance_rate)) +
+  geom_histogram(binwidth = 2, fill = "blue", color = "white") +
+  labs(
+    title = "Distribution of Child Health Insurance Coverage",
+    subtitle = "Children aged 3–5, 2016–2021 (excluding 2020)",
+    x = "Estimated Child Health Insurance Coverage (%)",
+    y = "Number of County-Year Observations"
+  ) +
+  theme_get()
+
+```
+
+-   Are childcare prices (adjusted) skewed in any one direction?
+
+-   Where are most childcare prices are concentrated?
+
+-   The extent of variation across county-year observations.
+
+Temporal Analysis (1)
+
+```{r}
+#4.d Visualize: changes in real childcare prices over time: 
+
+#Calculate avg (mean) real childcare prices across counties per year (small dataset)
+annual_prices <- nationwide_analysis |> 
+  group_by(YEAR) |>
+  summarise(
+    mean_price = mean(MCPRESCHOOL_real),
+    counties = n_distinct(county),
+    .groups = "drop"
+  )
+
+#display
+annual_prices
+#Resul: small dataset w/ 5 observations (one per year)
+
+
+#Visualize annual avg (mean) real childcare prices
+ggplot(annual_prices, aes(x = YEAR, y = mean_price)) +
+  geom_line(color = "steelblue") +
+  geom_point(color = "steelblue", size = 2) + 
+  scale_x_continuous(breaks = 2016:2021) +
+  labs(
+    title = "Mean Real Preschool Prices Over Time",
+    subtitle = "2020 excluded due to data limitations",
+    x = "Year",
+    y = "Mean Weekly Preschool Price (2021 dollars)"
+  ) +
+  theme_get()
+
+#result, note: this is for unweighted annual averages across counties with available childcare prices, NOT national averages weighted by population. 
+#note: 2021 contains fewer counties so the chanegs in avg (mean) price may reflect #..both actual price changes and changes in the counties represented in the sample.
+```
+
+Relationship Analysis (2)
+
+1.  Relationship between Childcare Prices (real) & Child Poverty (%)
+2.  Relationship between Childcare Prices (real) & Health Insurance Coverage (
+
+```{r}
+#4.e visuaize relationship between Childcare Prices (real) & Child Poverty (%)
+
+ggplot(nationwide_analysis,
+       aes(x = MCPRESCHOOL_real, y = poverty_rate)) +
+  geom_point(alpha = 0.15, size = 0.8, color = "steelblue") +
+
+  #add a fitted linear regression line
+  geom_smooth(method = "lm", se = FALSE, color = "blue") + labs(
+    title = "Childcare Prices and Child Poverty",
+    subtitle = "Children aged 3–5, 2016–2021 (excluding 2020)",
+    x = "Weekly Preschool Price (2021 dollars)",
+    y = "Estimated Child Poverty Rate (%)"
+  ) +
+  theme_get()
+
+
+#note: each point represents 1 county-year observation
+```
+
+```{r}
+#4f. Visualize the relationship between Childcare Prices and Health Insurance Coverage (%)
+
+ggplot(nationwide_analysis,
+       aes(x = MCPRESCHOOL_real, y = insurance_rate)) +
+  geom_point(alpha = 0.15, size = 0.8, color = "steelblue") + 
+  geom_smooth(method = "lm", se = FALSE, color = "darkred") +
+  labs(
+    title = "Childcare Prices and Child Health Insurance Coverage",
+    subtitle = "Children aged 3–5, 2016–2021 (excluding 2020)",
+    x = "Weekly Preschool Price (2021 dollars)",
+    y = "Estimated Child Health Insurance Coverage (%)"
+  ) +
+  theme_get() 
+```
+
+## Nationwide **Regressions**
+
+**Baseline Model**
+
+To examine the relationship between childcare prices and children's well-being, I use an ordinary least squares (OLS) regression model:
+
+$$
+Y_{it} = \beta_0 + \beta_1 Price_{it} + \varepsilon_{it}
+$$
+
+Where (i) represents a county, (t) represents a year, (Y\_{it}) represents the estimated child poverty rate or health insurance coverage rate, and (Price\_{it}) represents the median weekly center-based preschool price, adjusted for inflation and expressed in constant 2021 dollars.
+
+The coefficient (\\beta_1) captures the estimated association between childcare prices and the selected well-being indicator.
+
+[Baseline Regressions]{.underline}
+
+$$
+PovertyRate_{it} = \beta_0 + \beta_1 Price_{it} + \varepsilon_{it}
+$$
+
+$$
+InsuranceRate_{it}=\beta_0+\beta_1 Price_{it}+ \varepsilon_{it}
+$$
+
+```{r}
+#5.a Baseline OLS regressions:
+
+#Estimate the relationship between real childcare prices & estimated child POVERTY rates
+
+poverty_model1 <- lm(
+  poverty_rate ~ MCPRESCHOOL_real,
+  data = nationwide_analysis
+)
+
+#result: Beta_1 is the pp difference in estimated child poverty associated with a $1 increase in weekly childcare price. 
+#at a $10 or $100 magnitude....they become more/less economically significant 
+
+
+
+
+#Estimate the relationship between childcare prices and INSURANCE coverage
+insurance_model1 <- lm(
+  insurance_rate ~ MCPRESCHOOL_real,
+  data = nationwide_analysis
+)
+
+
+
+#Display regression results
+#summary(poverty_model1)
+#summary(insurance_model1)
+```
+
+**Incorporating Fixed Year Effects**
+
+Does this negative relationship persists after accounting for common differences across years?
+
+[Poverty Rate (Fixed Effects) Regression]{.underline}
+
+$$
+PovertyRate_{it}=\beta_0+ \beta_1 Price_{it}
++\lambda_t+\epsilon_{it}
+$$ [Insurance Coverage Rate (Fixed Effects) Regression]{.underline}
+
+$$
+InsurancRate_{it}=\beta_0+ \beta_1 Price_{it}
++\lambda_t+\epsilon_{it}
+$$
+
+Where \\lambda_t\\ represents year fixed effects.
+
+```{r}
+#5.b OLS regression with year fixed effects 
+
+#Estimate the relationship between childcare prices and child POVERTY,
+#accounting for common differences across years
+poverty_model2 <- lm(
+  poverty_rate ~ MCPRESCHOOL_real + factor(YEAR),
+  data = nationwide_analysis
+)
+
+
+
+
+#Estimate the relationship between childcare prices and INSURANCE coverage,
+#accounting for common differences across years
+insurance_model2 <- lm(
+  insurance_rate ~ MCPRESCHOOL_real + factor(YEAR),
+  data = nationwide_analysis
+) 
+
+
+
+
+#regression results
+#summary(poverty_model2)
+#summary(insurance_model2)
+```
+
+Findings:
+
+After incorporating year fixed effects, the estimated relationship between childcare prices and both measures of children's well-being remains relatively unchanged. Childcare prices continue to be negatively associated with estimated child poverty rates and positively associated with estimated child health insurance coverage rates. These preliminary findings suggest that common differences across years alone do not explain the observed relationships.
+
+**Incorporating State fixed effects & Year-Effects**
+
+Since states differ in economic conditions, regulations, insurance policies, etc, that may influence both childcare prices and children's well-being. State effects will help account for time-invariant differences across states (not necessarily polices).
+
+**Child poverty:**
+
+$$
+PovertyRate_{it}=\beta_0+\beta_1Price_{it}
++\alpha_{s(i)}+\lambda_t+\epsilon_{it}
+$$
+
+**Health insurance coverage:**
+
+$$
+InsuranceRate_{it}=\beta_0+\beta_1Price_{it}
++\alpha_{s(i)}+\lambda_t+\epsilon_{it}
+$$
+
+```{r}
+#5.c OLS regressions with State and Year fixed effects
+
+#Estimate the relationship between childcare prices and child poverty,
+#accounting for state differences and year differences
+
+poverty_model3 <- lm(
+  poverty_rate ~ MCPRESCHOOL_real + factor(YEAR) + factor(state),
+  data = nationwide_analysis
+)
+
+
+
+
+#Estimate the relationship between childcare prices and INSURANCE coverage,
+#accounting for state differences and year differences
+
+insurance_model3 <- lm(
+  insurance_rate ~ MCPRESCHOOL_real + factor(YEAR) + factor(state),
+  data = nationwide_analysis
+)
+
+#Display regression results
+#summary(poverty_model3)
+#summary(insurance_model3)
+```
+
+**Preliminary Findings: State and Year Fixed Effects**
+
+After incorporating state and year fixed effects, childcare prices remain negatively associated with estimated child poverty rates and positively associated with estimated child health insurance coverage rates. While the magnitude of the poverty coefficient decreases slightly, the insurance coefficient remains relatively unchanged. Additionally, incorporating state fixed effects substantially increases the explanatory power of both models, suggesting that geographic differences are important in understanding variation in children's well-being. However, these findings represent associations rather than causal relationships.
+
+**Regression Tables**
+
+Child Poverty Regression Table
+
+```{r}
+#6a.Create Cobined regression table for Child Poverty Rate and Insurance Coverage 
+modelsummary(
+  list(
+    "Child Poverty" = list(
+      "Baseline OLS" = poverty_model1,
+      "Year FE" = poverty_model2,
+      "State & Year FE" = poverty_model3
+    ),
+    "Health Insurance Coverage" = list(
+      "Baseline OLS" = insurance_model1,
+      "Year FE" = insurance_model2,
+      "State & Year FE" = insurance_model3
+    )
+  ),
+  shape = "cbind",
+  coef_map = c(
+    "MCPRESCHOOL_real" = "Weekly Preschool Price"
+  ),
+  statistic = NULL,
+  stars = FALSE,
+  fmt = 4,
+  gof_map = c("r.squared"),
+  title = "Childcare Prices and Children's Well-Being",
+  notes = "N = 13,508 county-year observations (2,834 counties). Median weekly full-time, center-based preschool prices adjusted to 2021 dollars. Child poverty and insurance coverage are estimated percentages for ages 3–5. FE = Fixed Effects."
+)
+```
