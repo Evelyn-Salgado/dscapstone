@@ -5,7 +5,7 @@ editor: visual
 ---
 
 ```{r}
-#1. load necessar packages 
+#1. load packages 
 
 library(tidyverse)
 library(ipumsr) 

@@ -280,7 +280,7 @@ ggplot(nationwide_analysis,
 
 **Baseline Model**
 
-To examine the relationship between childcare prices and children's well-being, I use an ordinary least squares (OLS) regression model:
+To examine the relationship between childcare prices and children's wellbeing, I use an ordinary least squares (OLS) regression model:
 
 $$
 Y_{it} = \beta_0 + \beta_1 Price_{it} + \varepsilon_{it}
@@ -288,7 +288,7 @@ $$
 
 Where (i) represents a county, (t) represents a year, (Y\_{it}) represents the estimated child poverty rate or health insurance coverage rate, and (Price\_{it}) represents the median weekly center-based preschool price, adjusted for inflation and expressed in constant 2021 dollars.
 
-The coefficient (\\beta_1) captures the estimated association between childcare prices and the selected well-being indicator.
+The coefficient (\\beta_1) captures the estimated association between childcare prices and the selected wellbeing indicator.
 
 [Baseline Regressions]{.underline}
 
@@ -377,11 +377,11 @@ insurance_model2 <- lm(
 
 Findings:
 
-After incorporating year fixed effects, the estimated relationship between childcare prices and both measures of children's well-being remains relatively unchanged. Childcare prices continue to be negatively associated with estimated child poverty rates and positively associated with estimated child health insurance coverage rates. These preliminary findings suggest that common differences across years alone do not explain the observed relationships.
+After incorporating year fixed effects, the estimated relationship between childcare prices and both measures of children's wellbeing remains relatively unchanged. Childcare prices continue to be negatively associated with estimated child poverty rates and positively associated with estimated child health insurance coverage rates. These preliminary findings suggest that common differences across years alone do not explain the observed relationships.
 
 **Incorporating State fixed effects & Year-Effects**
 
-Since states differ in economic conditions, regulations, insurance policies, etc, that may influence both childcare prices and children's well-being. State effects will help account for time-invariant differences across states (not necessarily polices).
+Since states differ in economic conditions, regulations, insurance policies, etc, that may influence both childcare prices and children's wellbeing. State effects will help account for time-invariant differences across states (not necessarily polices).
 
 **Child poverty:**
 
@@ -426,7 +426,7 @@ insurance_model3 <- lm(
 
 **Preliminary Findings: State and Year Fixed Effects**
 
-After incorporating state and year fixed effects, childcare prices remain negatively associated with estimated child poverty rates and positively associated with estimated child health insurance coverage rates. While the magnitude of the poverty coefficient decreases slightly, the insurance coefficient remains relatively unchanged. Additionally, incorporating state fixed effects substantially increases the explanatory power of both models, suggesting that geographic differences are important in understanding variation in children's well-being. However, these findings represent associations rather than causal relationships.
+After incorporating state and year fixed effects, childcare prices remain negatively associated with estimated child poverty rates and positively associated with estimated child health insurance coverage rates. While the magnitude of the poverty coefficient decreases slightly, the insurance coefficient remains relatively unchanged. Additionally, incorporating state fixed effects substantially increases the explanatory power of both models, suggesting that geographic differences are important in understanding variation in children's wellbeing. However, these findings represent associations rather than causal relationships.
 
 **Regression Tables**
 
@@ -455,7 +455,7 @@ modelsummary(
   stars = FALSE,
   fmt = 4,
   gof_map = c("r.squared"),
-  title = "Childcare Prices and Children's Well-Being",
+  title = "Childcare Prices and Children's wellbeing",
   notes = "N = 13,508 county-year observations (2,834 counties). Median weekly full-time, center-based preschool prices adjusted to 2021 dollars. Child poverty and insurance coverage are estimated percentages for ages 3–5. FE = Fixed Effects."
 )
 ```
