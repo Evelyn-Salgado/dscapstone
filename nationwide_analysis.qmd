@@ -1,6 +1,5 @@
 ---
 title: "nationwide_analysis"
-author: Evelyn Salgado
 format: html
 editor: visual
 ---
@@ -456,6 +455,9 @@ modelsummary(
   fmt = 4,
   gof_map = c("r.squared"),
   title = "Childcare Prices and Children's wellbeing",
-  notes = "N = 13,508 county-year observations (2,834 counties). Median weekly full-time, center-based preschool prices adjusted to 2021 dollars. Child poverty and insurance coverage are estimated percentages for ages 3–5. FE = Fixed Effects."
+  notes = "N = 13,508 county-year observations (2,834 counties). 
+  Median weekly full-time, center-based preschool prices adjusted to 2021 dollars. 
+  Child poverty and insurance coverage are estimated percentages for ages 3–5. 
+  FE = Fixed Effects."
 )
 ```

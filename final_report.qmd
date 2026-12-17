@@ -1,5 +1,5 @@
 ---
-title: "Capstone Write Up"
+title: "Data Science Capstone Write Up"
 author: "Evelyn Salgado"
 bibliography: references.bib
 csl: apa.csl

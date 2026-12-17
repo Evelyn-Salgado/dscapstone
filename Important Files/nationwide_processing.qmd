@@ -196,8 +196,8 @@ acs_puma |>
 ```{r}
 #14. converting PUMA-level estimates into county-level estimates; standardizing geographic identifiers
 
-#convert ACS indentifiers to character variables: 
-#restore leadng zeros to STATEFIP (2 digits) & PUMA (5 digits) as text for merging
+#convert ACS identifiers to character variables: 
+#restore leading zeros to STATEFIP (2 digits) & PUMA (5 digits) as text for merging
 acs_puma <- acs_puma |> 
   mutate(
     STATEFIP = str_pad(STATEFIP, width = 2, pad = "0"), 
